@@ -7,33 +7,43 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { UtensilsCrossed, Globe, MessageCircle, Camera } from "lucide-react";
 
-// ── All Nigerian menu data with REAL food images ─────────────
+// ── Swallow add-on options ──────────────────────────────────
+const swallowOptions = [
+  { name: "Pounded Yam", price: 1500 },
+  { name: "Eba (Garri)", price: 1200 },
+  { name: "Semo", price: 1500 },
+  { name: "Amala", price: 1500 },
+  { name: "Fufu", price: 1200 },
+  { name: "No Swallow", price: 0 },
+];
+
+// ── Menu data ───────────────────────────────────────────────
 const menuData = {
-  "Soups & Stews": [
+  "Soups & Swallows": [
     {
       name: "Egusi Soup",
-      price: "₦3,500",
-      description: "Ground melon seeds with leafy vegetables and palm oil",
+      basePrice: 3500,
+      description: "Ground melon seeds with leafy vegetables, palm oil and assorted meat",
       tags: ["GF", "SPICY"],
       image: "/images/egusi-soup.jpg",
     },
     {
       name: "Ogbono Soup",
-      price: "₦3,500",
+      basePrice: 3500,
       description: "Wild mango seeds draw soup with assorted meat and bitter leaf",
       tags: ["GF", "SPICY"],
       image: "/images/ogbono-soup.jpg",
     },
     {
       name: "Efo Riro",
-      price: "₦3,000",
+      basePrice: 3000,
       description: "Spinach stew with pepper, locust beans and assorted meat",
       tags: ["V", "GF", "SPICY"],
       image: "/images/efo-riro.jpg",
     },
     {
       name: "Banga Soup",
-      price: "₦4,000",
+      basePrice: 4000,
       description: "Palm nut soup with fresh catfish and native spices",
       tags: ["GF", "SPICY"],
       image: "/images/banga-soup.jpg",
@@ -42,88 +52,58 @@ const menuData = {
   "Rice Dishes": [
     {
       name: "Jollof Rice",
-      price: "₦2,500",
+      basePrice: 2500,
       description: "Smoky tomato rice with grilled chicken and fried plantain",
       tags: ["SPICY"],
       image: "/images/jollof-rice.jpg",
     },
     {
       name: "Fried Rice",
-      price: "₦2,500",
+      basePrice: 2500,
       description: "Stir-fried rice with mixed vegetables and chicken wings",
       tags: [],
       image: "/images/fried-rice.jpg",
     },
     {
       name: "Ofada Rice",
-      price: "₦3,000",
+      basePrice: 3000,
       description: "Local brown rice with ayamase stew and assorted meat",
       tags: ["SPICY"],
       image: "/images/ofada-rice.jpg",
     },
     {
       name: "Coconut Rice",
-      price: "₦2,500",
+      basePrice: 2500,
       description: "Fragrant rice cooked in coconut milk with peppers",
       tags: ["V", "GF"],
       image: "/images/coconut-rice.jpg",
     },
   ],
-  Swallows: [
-    {
-      name: "Pounded Yam",
-      price: "₦1,500",
-      description: "Smooth yam dough, pairs perfectly with any soup",
-      tags: ["V", "GF"],
-      image: "/images/pounded-yam.jpg",
-    },
-    {
-      name: "Amala",
-      price: "₦1,500",
-      description: "Dark yam flour swallow, classic with ewedu and gbegiri",
-      tags: ["V", "GF"],
-      image: "/images/amala.jpg",
-    },
-    {
-      name: "Semo",
-      price: "₦1,500",
-      description: "Semolina swallow, light and fluffy texture",
-      tags: ["V"],
-      image: "/images/semo.jpg",
-    },
-    {
-      name: "Eba (Garri)",
-      price: "₦1,200",
-      description: "Cassava flakes swallow, the people's favourite",
-      tags: ["V", "GF"],
-      image: "/images/eba.jpg",
-    },
-  ],
   Grills: [
     {
       name: "Suya",
-      price: "₦2,000",
+      basePrice: 2000,
       description: "Spicy grilled beef skewers with peanut spice rub",
       tags: ["GF", "SPICY"],
       image: "/images/suya.jpg",
     },
     {
       name: "Grilled Catfish",
-      price: "₦4,500",
+      basePrice: 4500,
       description: "Whole catfish with pepper sauce and onions",
       tags: ["GF", "SPICY"],
       image: "/images/grilled-catfish.jpg",
     },
     {
       name: "Asun",
-      price: "₦3,500",
+      basePrice: 3500,
       description: "Spicy grilled goat meat chunks with peppers and onions",
       tags: ["GF", "SPICY"],
       image: "/images/asun.jpg",
     },
     {
       name: "Chicken Wings",
-      price: "₦2,500",
+      basePrice: 2500,
       description: "Peri-peri grilled wings with herbs and dipping sauce",
       tags: ["SPICY"],
       image: "/images/chicken-wings.jpg",
@@ -132,28 +112,28 @@ const menuData = {
   Drinks: [
     {
       name: "Chapman",
-      price: "₦1,500",
+      basePrice: 1500,
       description: "Nigerian mocktail with grenadine, bitters and lime",
       tags: ["V", "GF"],
       image: "/images/chapman.jpg",
     },
     {
       name: "Zobo",
-      price: "₦800",
+      basePrice: 800,
       description: "Hibiscus flower drink with ginger and pineapple",
       tags: ["V", "GF"],
       image: "/images/zobo.jpg",
     },
     {
       name: "Fresh Palm Wine",
-      price: "₦1,200",
+      basePrice: 1200,
       description: "Naturally fermented palm sap, sweet and tangy",
       tags: ["V", "GF"],
       image: "/images/palm-wine.jpg",
     },
     {
       name: "Maltina",
-      price: "₦600",
+      basePrice: 600,
       description: "Nigerian classic malt soft drink",
       tags: ["V"],
       image: "/images/maltina.jpg",
@@ -161,19 +141,40 @@ const menuData = {
   ],
 };
 
-// Category names for tabs
 const categories = Object.keys(menuData);
 
-// Tag colour map
 const tagColors = {
   SPICY: "bg-red-900/60 text-red-300",
   GF: "bg-emerald-900/60 text-emerald-300",
   V: "bg-lime-900/60 text-lime-300",
 };
 
+// ── WhatsApp order helper ───────────────────────────────────
+function sendWhatsAppOrder(itemName, totalPrice, swallowName) {
+  const phone = "2348012345678"; // Your restaurant WhatsApp number
+  const swallowText = swallowName === "No Swallow" ? "" : ` with ${swallowName}`;
+  const message = `Hi NaijaKitchen! I'd like to order:${swallowText}\n\n🍽 ${itemName}${swallowText}\n💰 Total: ₦${totalPrice.toLocaleString()}\n\nMy name: \nMy address: \nDelivery or Pickup:`;
+  
+  const encoded = encodeURIComponent(message);
+  window.open(`https://wa.me/${phone}?text=${encoded}`, "_blank");
+}
+
 export default function Menu() {
-  const [activeCategory, setActiveCategory] = useState("Soups & Stews");
+  const [activeCategory, setActiveCategory] = useState("Soups & Swallows");
+  const [selectedSwallow, setSelectedSwallow] = useState({});
+
   const currentItems = menuData[activeCategory] || [];
+
+  // Handle swallow selection per item
+  const handleSwallowChange = (itemName, swallow) => {
+    setSelectedSwallow({ ...selectedSwallow, [itemName]: swallow });
+  };
+
+  // Calculate total price
+  const getTotal = (item) => {
+    const swallow = selectedSwallow[item.name] || swallowOptions[0];
+    return item.basePrice + swallow.price;
+  };
 
   return (
     <div className="bg-neutral-950 text-white min-h-screen">
@@ -215,53 +216,93 @@ export default function Menu() {
       <section className="pb-20 px-6 md:px-12">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {currentItems.map((item) => (
-              <div
-                key={item.name}
-                className="bg-neutral-900 border border-white/10 rounded-lg overflow-hidden hover:border-amber-400/30 transition-all duration-300 group"
-              >
-                <div className="relative overflow-hidden aspect-[4/3]">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-neutral-900 to-transparent" />
-                </div>
+            {currentItems.map((item) => {
+              const currentSwallow = selectedSwallow[item.name] || swallowOptions[0];
+              const total = getTotal(item);
 
-                <div className="p-5">
-                  <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-1">
-                    {item.name}
-                  </h3>
-                  <p className="text-neutral-400 text-xs leading-relaxed mb-3">
-                    {item.description}
-                  </p>
+              return (
+                <div
+                  key={item.name}
+                  className="bg-neutral-900 border border-white/10 rounded-lg overflow-hidden hover:border-amber-400/30 transition-all duration-300 group"
+                >
+                  <div className="relative overflow-hidden aspect-[4/3]">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-neutral-900 to-transparent" />
+                  </div>
 
-                  {item.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-4">
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className={`text-xs px-2 py-0.5 rounded font-semibold ${
-                            tagColors[tag] || "bg-neutral-700 text-neutral-300"
-                          }`}
+                  <div className="p-5">
+                    <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-1">
+                      {item.name}
+                    </h3>
+                    <p className="text-neutral-400 text-xs leading-relaxed mb-3">
+                      {item.description}
+                    </p>
+
+                    {item.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mb-3">
+                        {item.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className={`text-xs px-2 py-0.5 rounded font-semibold ${
+                              tagColors[tag] || "bg-neutral-700 text-neutral-300"
+                            }`}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Swallow selector — only for Soups & Swallows */}
+                    {activeCategory === "Soups & Swallows" && (
+                      <div className="mb-3">
+                        <label className="text-neutral-500 text-xs uppercase tracking-wider mb-1 block">
+                          Choose Swallow
+                        </label>
+                        <select
+                          value={currentSwallow.name}
+                          onChange={(e) => {
+                            const s = swallowOptions.find(o => o.name === e.target.value);
+                            handleSwallowChange(item.name, s);
+                          }}
+                          className="w-full bg-neutral-800 border border-white/10 rounded px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
                         >
-                          {tag}
-                        </span>
-                      ))}
+                          {swallowOptions.map((opt) => (
+                            <option key={opt.name} value={opt.name}>
+                              {opt.name} {opt.price > 0 ? `(+₦${opt.price.toLocaleString()})` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {/* Price display */}
+                    <div className="mb-4">
+                      <p className="text-amber-400 font-bold text-lg">
+                        ₦{total.toLocaleString()}
+                      </p>
+                      {activeCategory === "Soups & Swallows" && currentSwallow.price > 0 && (
+                        <p className="text-neutral-500 text-xs">
+                          Soup ₦{item.basePrice.toLocaleString()} + {currentSwallow.name} ₦{currentSwallow.price.toLocaleString()}
+                        </p>
+                      )}
                     </div>
-                  )}
 
-                  <p className="text-amber-400 font-bold text-lg mb-4">
-                    {item.price}
-                  </p>
-
-                  <button className="w-full bg-neutral-800 hover:bg-amber-400 hover:text-black text-white text-xs font-bold uppercase tracking-widest py-3 px-4 rounded transition-all duration-200">
-                    Order Now
-                  </button>
+                    {/* Order Now button */}
+                    <button
+                      onClick={() => sendWhatsAppOrder(item.name, total, currentSwallow.name)}
+                      className="w-full bg-neutral-800 hover:bg-amber-400 hover:text-black text-white text-xs font-bold uppercase tracking-widest py-3 px-4 rounded transition-all duration-200"
+                    >
+                      Order on WhatsApp
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -307,7 +348,7 @@ export default function Menu() {
           <div>
             <h4 className="text-white font-bold uppercase tracking-widest text-sm mb-6">Useful Links</h4>
             <ul className="space-y-2 text-sm">
-              {["Home", "Menu", "Book a Table", "About Us", "Contact Us"].map((link) => (
+              {["Home", "Menu", "Order Food", "About Us", "Contact Us"].map((link) => (
                 <li key={link}>
                   <Link to="/" className="text-neutral-400 hover:text-amber-400 transition-colors">{link}</Link>
                 </li>
